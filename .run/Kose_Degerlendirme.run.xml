@@ -1,9 +1,8 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Köşe Değerlendirme" type="PythonConfigurationType" factoryName="Python">
     <option name="PARENT_ENVS" value="true" />
-    <option name="SDK_HOME" value="$PROJECT_DIR$/.venv/bin/python" />
     <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-    <option name="IS_MODULE_SDK" value="false" />
+    <option name="IS_MODULE_SDK" value="true" />
     <option name="SCRIPT_NAME" value="$PROJECT_DIR$/evaluate_corners.py" />
     <option name="PARAMETERS" value="" />
     <option name="MODULE_MODE" value="false" />
