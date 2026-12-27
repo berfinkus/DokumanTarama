@@ -48,7 +48,8 @@ el("scan").onclick = async () => {
     el("download").href = resultUrl;
     el("result").hidden = false;
     el("pdfStatus").textContent = "";
-    el("status").textContent = "Tarama tamamlandı.";
+    const rotation = Number(response.headers.get("X-Document-Rotation") || 0);
+    el("status").textContent = rotation ? "Tarama tamamlandı, yazı yönüne göre otomatik döndürüldü." : "Tarama tamamlandı.";
     el("result").scrollIntoView({behavior: "smooth", block: "start"});
   } catch (error) {
     el("status").textContent = error.message || "Bağlantı kesildi. USB bağlantısını kontrol et.";

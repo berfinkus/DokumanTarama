@@ -67,6 +67,7 @@ Apple MPS kullanılabiliyorsa eğitim GPU üzerinde çalışır. CPU eğitimi uz
 Eğitim bitince **Köşe Değerlendirme** yapılandırmasıyla başlangıç modelini ölçebilirsiniz.
 İnce ayarlı model oluştuysa değerlendirme parametrelerine
 `--model best_model_refined.pth` ekleyin.
+
 ## Android telefonda kullanım
 
 Mac üzerinde mobil tarama sunucusunu başlatın.
@@ -87,3 +88,9 @@ galeriden bir fotoğraf seçip taramayı başlatın. Sonucu PNG veya **PDF indir
 düğmesiyle tek sayfalık PDF olarak indirebilirsiniz.
 Mac'teki sunucu ve USB bağlantısı açık kalmalıdır. İnce ayarlı model yoksa
 `--model best_model_full.pth` kullanabilirsiniz.
+
+Sunucu, Tesseract kuruluysa taranan belgenin yazı yönünü yerel olarak
+karşılaştırıp uygun açıda otomatik döndürür. Mac'te Türkçe ve İngilizce
+desteği için Tesseract'ın `tur` ve `eng` dil dosyaları kullanılabilir.
+Yazı azsa veya yön belirsizse görüntü olduğu gibi bırakılır. Tesseract yoksa
+otomatik yön düzeltme çalışmaz.

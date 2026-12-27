@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 from scanner import DocumentScanner, ROOT
+from orientation import orient_document
 
 WEB = ROOT / "mobile_web"
 MAX_UPLOAD = 24 * 1024 * 1024
@@ -78,13 +79,16 @@ def make_handler(scanner):
                 image.thumbnail((3000, 3000))
                 with scan_lock:
                     result, probability, _ = scanner.scan(image)
+                    if result is not None:
+                        result, rotation = orient_document(result)
                 if result is None:
                     self.error(422, "Belge bulunamadı. Belgenin tamamını daha aydınlık bir yerde çekip tekrar dene.")
                     return
                 output = io.BytesIO()
                 result.save(output, format="PNG")
                 self.send_bytes(200, "image/png", output.getvalue(),
-                                {"X-Document-Probability": f"{probability:.4f}"})
+                                {"X-Document-Probability": f"{probability:.4f}",
+                                 "X-Document-Rotation": str(rotation)})
             except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError) as exc:
                 self.error(422, f"Fotoğraf işlenemedi. JPG veya PNG deneyin. {exc}")
             except Exception:
