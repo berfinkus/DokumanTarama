@@ -12,6 +12,7 @@ from scanner import DocumentScanner, ROOT
 
 WEB = ROOT / "mobile_web"
 MAX_UPLOAD = 24 * 1024 * 1024
+MAX_PDF_IMAGE = 40 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
@@ -47,7 +48,8 @@ def make_handler(scanner):
             self.send_bytes(200, mime, (WEB / name).read_bytes())
 
         def do_POST(self):
-            if urlsplit(self.path).path != "/scan":
+            path = urlsplit(self.path).path
+            if path not in ("/scan", "/pdf"):
                 self.error(404, "Adres bulunamadı.")
                 return
             # Cross-origin forms cannot send this header without a CORS preflight.
@@ -58,14 +60,21 @@ def make_handler(scanner):
                 size = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 size = 0
-            if not 0 < size <= MAX_UPLOAD:
-                self.error(413, "Fotoğraf en fazla 24 MB olabilir.")
+            limit = MAX_PDF_IMAGE if path == "/pdf" else MAX_UPLOAD
+            if not 0 < size <= limit:
+                self.error(413, "Görüntü boyutu sınırı aşıldı.")
                 return
             try:
                 with Image.open(io.BytesIO(self.rfile.read(size))) as source:
                     if source.width * source.height > MAX_PIXELS:
                         raise ValueError("Fotoğrafın çözünürlüğü çok yüksek.")
                     image = ImageOps.exif_transpose(source).convert("RGB")
+                if path == "/pdf":
+                    output = io.BytesIO()
+                    image.save(output, format="PDF", resolution=150.0)
+                    self.send_bytes(200, "application/pdf", output.getvalue(),
+                                    {"Content-Disposition": 'attachment; filename="taranan-belge.pdf"'})
+                    return
                 image.thumbnail((3000, 3000))
                 with scan_lock:
                     result, probability, _ = scanner.scan(image)

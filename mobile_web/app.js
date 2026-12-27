@@ -1,5 +1,5 @@
 const el = id => document.getElementById(id);
-let selected = null, photoUrl = null, resultUrl = null;
+let selected = null, photoUrl = null, resultUrl = null, scannedBlob = null;
 
 el("camera").onclick = () => el("cameraFile").click();
 el("gallery").onclick = () => el("galleryFile").click();
@@ -13,6 +13,7 @@ for (const id of ["cameraFile", "galleryFile"]) {
       return;
     }
     selected = file;
+    scannedBlob = null;
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = URL.createObjectURL(file);
     el("photo").src = photoUrl;
@@ -29,6 +30,7 @@ el("scan").onclick = async () => {
   if (!selected) return;
   for (const id of ["scan", "camera", "gallery"]) el(id).disabled = true;
   el("result").hidden = true;
+  scannedBlob = null;
   el("status").textContent = "Belge köşeleri bulunuyor ve görüntü düzeltiliyor…";
   try {
     const response = await fetch("/scan", {
@@ -40,15 +42,46 @@ el("scan").onclick = async () => {
       throw new Error(error.error || "Tarama başarısız.");
     }
     if (resultUrl) URL.revokeObjectURL(resultUrl);
-    resultUrl = URL.createObjectURL(await response.blob());
+    scannedBlob = await response.blob();
+    resultUrl = URL.createObjectURL(scannedBlob);
     el("output").src = resultUrl;
     el("download").href = resultUrl;
     el("result").hidden = false;
+    el("pdfStatus").textContent = "";
     el("status").textContent = "Tarama tamamlandı.";
     el("result").scrollIntoView({behavior: "smooth", block: "start"});
   } catch (error) {
     el("status").textContent = error.message || "Bağlantı kesildi. USB bağlantısını kontrol et.";
   } finally {
     for (const id of ["scan", "camera", "gallery"]) el(id).disabled = false;
+  }
+};
+
+el("pdf").onclick = async () => {
+  if (!scannedBlob) return;
+  el("pdf").disabled = true;
+  el("pdfStatus").textContent = "PDF hazırlanıyor…";
+  try {
+    const response = await fetch("/pdf", {
+      method: "POST", headers: {"X-Scanner-Request": "1", "Content-Type": "application/octet-stream"},
+      body: scannedBlob
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "PDF oluşturulamadı.");
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "taranan-belge.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    el("pdfStatus").textContent = "PDF indirme işlemi başlatıldı.";
+  } catch (error) {
+    el("pdfStatus").textContent = error.message || "PDF oluşturulamadı.";
+  } finally {
+    el("pdf").disabled = false;
   }
 };
