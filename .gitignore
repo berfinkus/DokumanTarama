@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.huggingface/
+data/
+
+# Yerel araçlar ve görsel önizlemeler
+.DS_Store
+.idea/
+.pytest_cache/
+*.png
+*.jpg
+*.jpeg

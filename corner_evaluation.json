@@ -1,0 +1,8 @@
+{
+  "model": "best_model_full.pth",
+  "images": 40,
+  "device": "cpu",
+  "coordinate_mae_normalized": 0.016963107098126783,
+  "mean_corner_error_pixels": 24.936651501607855,
+  "p95_corner_error_pixels": 56.60813261804301
+}
