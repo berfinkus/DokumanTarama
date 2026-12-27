@@ -1,0 +1,13 @@
+{
+  "images": 240,
+  "device": "cpu",
+  "tp": 40,
+  "tn": 199,
+  "fp": 1,
+  "fn": 0,
+  "iou_threshold": 0.9,
+  "presence_accuracy": 0.9958333333333333,
+  "corner_success": 0.9,
+  "mean_detected_iou": 0.9434505331347445,
+  "combined_accuracy": 0.9791666666666666
+}
