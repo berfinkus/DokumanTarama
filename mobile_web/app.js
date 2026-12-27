@@ -1,6 +1,7 @@
 const el = id => document.getElementById(id);
 let selected = null, photoUrl = null, resultUrl = null, scannedBlob = null;
 
+el("camera").onclick = () => el("cameraFile").click();
 el("gallery").onclick = () => el("galleryFile").click();
 function setPhoto(file) {
   if (!file) return;

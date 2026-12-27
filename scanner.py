@@ -83,22 +83,14 @@ class DocumentScanner:
         self.threshold = threshold
 
     @torch.inference_mode()
-    def locate(self, image):
+    def scan(self, image):
         image = ImageOps.exif_transpose(image).convert("RGB")
         inp = image_transform(self.presence_size)(image).unsqueeze(0).to(self.device)
         probability = self.presence(inp).sigmoid().item()
         if probability < self.threshold:
-            return probability, []
+            return None, probability, []
         inp = image_transform(self.corner_size)(image).unsqueeze(0).to(self.device)
         coords = self.corner(inp).sigmoid().squeeze(0).cpu().tolist()
         w, h = image.size
         pts = [(min(coords[i]*w, w-1), min(coords[i+1]*h, h-1)) for i in range(0,8,2)]
-        return probability, pts
-
-    @torch.inference_mode()
-    def scan(self, image):
-        image = ImageOps.exif_transpose(image).convert("RGB")
-        probability, pts = self.locate(image)
-        if not pts:
-            return None, probability, []
         return rectify(image, pts), probability, pts
