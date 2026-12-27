@@ -67,3 +67,22 @@ Apple MPS kullanılabiliyorsa eğitim GPU üzerinde çalışır. CPU eğitimi uz
 Eğitim bitince **Köşe Değerlendirme** yapılandırmasıyla başlangıç modelini ölçebilirsiniz.
 İnce ayarlı model oluştuysa değerlendirme parametrelerine
 `--model best_model_refined.pth` ekleyin.
+## Android telefonda kullanım
+
+Mac üzerinde mobil tarama sunucusunu başlatın.
+
+```bash
+./.venv/bin/python mobile_server.py --model best_model_refined.pth
+```
+
+USB hata ayıklama açık ve Mac'e izin verilmiş Android cihaz için ikinci terminalde
+USB yönlendirmesini kurun.
+
+```bash
+adb reverse tcp:8765 tcp:8765
+```
+
+Telefonda Chrome ile `http://127.0.0.1:8765` adresini açın. Kameradan veya
+galeriden bir fotoğraf seçip taramayı başlatın. Sonuç PNG olarak indirilebilir.
+Mac'teki sunucu ve USB bağlantısı açık kalmalıdır. İnce ayarlı model yoksa
+`--model best_model_full.pth` kullanabilirsiniz.
