@@ -21,6 +21,12 @@ MPS varsa tarama ve yeni eğitim kodu onu kullanır. MPS yoksa CPU kullanılır.
 python scan_document.py fotograf.jpg tarama.png
 ```
 
+İnce ayarlı köşe modelini kullanmak için
+
+```bash
+python scan_document.py fotograf.jpg tarama.png --model best_model_refined.pth
+```
+
 Belge olasılığı 0,5 altında ise çıktı oluşturulmaz. Eşik `--threshold 0.7` ile değiştirilebilir. Modelin ürettiği köşeler geçersizse dönüşüm durdurulur. Görüntünün EXIF yön bilgisi uygulanır.
 
 ## Değerlendirme ve test

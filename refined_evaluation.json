@@ -1,0 +1,8 @@
+{
+  "model": "best_model_refined.pth",
+  "images": 40,
+  "device": "mps",
+  "coordinate_mae_normalized": 0.008312931505497546,
+  "mean_corner_error_pixels": 12.649448906704489,
+  "p95_corner_error_pixels": 30.13788519566178
+}
