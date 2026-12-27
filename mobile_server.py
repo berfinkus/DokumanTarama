@@ -11,6 +11,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from scanner import DocumentScanner, ROOT
 from orientation import orient_document
 from image_quality import enhance_document
+from document_filters import apply_document_filter
 
 WEB = ROOT / "mobile_web"
 MAX_UPLOAD = 24 * 1024 * 1024
@@ -51,7 +52,7 @@ def make_handler(scanner):
 
         def do_POST(self):
             path = urlsplit(self.path).path
-            if path not in ("/scan", "/pdf"):
+            if path not in ("/scan", "/pdf", "/filter"):
                 self.error(404, "Adres bulunamadı.")
                 return
             # Cross-origin forms cannot send this header without a CORS preflight.
@@ -62,7 +63,7 @@ def make_handler(scanner):
                 size = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 size = 0
-            limit = MAX_PDF_IMAGE if path == "/pdf" else MAX_UPLOAD
+            limit = MAX_PDF_IMAGE if path in ("/pdf", "/filter") else MAX_UPLOAD
             if not 0 < size <= limit:
                 self.error(413, "Görüntü boyutu sınırı aşıldı.")
                 return
@@ -71,6 +72,13 @@ def make_handler(scanner):
                     if source.width * source.height > MAX_PIXELS:
                         raise ValueError("Fotoğrafın çözünürlüğü çok yüksek.")
                     image = ImageOps.exif_transpose(source).convert("RGB")
+                if path == "/filter":
+                    mode = self.headers.get("X-Document-Filter", "")
+                    filtered = apply_document_filter(image, mode)
+                    output = io.BytesIO()
+                    filtered.save(output, format="PNG")
+                    self.send_bytes(200, "image/png", output.getvalue())
+                    return
                 if path == "/pdf":
                     output = io.BytesIO()
                     image.save(output, format="PDF", resolution=150.0)

@@ -86,6 +86,9 @@ adb reverse tcp:8765 tcp:8765
 Telefonda Chrome ile `http://127.0.0.1:8765` adresini açın. Kameradan veya
 galeriden bir fotoğraf seçip taramayı başlatın. Sonucu PNG veya **PDF indir**
 düğmesiyle tek sayfalık PDF olarak indirebilirsiniz.
+Tarama sonucunda **Renkli**, **Gri** veya **Fotokopi** görünümünü seçebilirsiniz.
+Fotokopi görünümü siyah beyaz eşikleme uygular. PNG ve PDF indirmeleri seçili
+görünümü kullanır.
 Mac'teki sunucu ve USB bağlantısı açık kalmalıdır. İnce ayarlı model yoksa
 `--model best_model_full.pth` kullanabilirsiniz.
 

@@ -38,6 +38,13 @@
       <p class="eyebrow">TARAMA SONUCU</p>
       <h2>Düzeltilmiş belge</h2>
       <img id="output" alt="Düzeltilmiş belge">
+      <div class="filter-label">Görünüm</div>
+      <div class="filters" role="group" aria-label="Belge filtresi">
+        <button type="button" data-filter="color" aria-pressed="true">Renkli</button>
+        <button type="button" data-filter="gray" aria-pressed="false">Gri</button>
+        <button type="button" data-filter="photocopy" aria-pressed="false">Fotokopi</button>
+      </div>
+      <p id="filterStatus" role="status" aria-live="polite"></p>
       <a id="download" class="scan" download="taranan-belge.png">Görüntüyü indir</a>
       <button id="pdf" class="scan" type="button">PDF indir</button>
       <p id="pdfStatus" role="status" aria-live="polite"></p>

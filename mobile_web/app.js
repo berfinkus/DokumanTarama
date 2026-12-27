@@ -1,5 +1,60 @@
 const el = id => document.getElementById(id);
 let selected = null, photoUrl = null, resultUrl = null, scannedBlob = null;
+let originalBlob = null, filterVersion = 0, filterCache = {};
+const filterButtons = [...document.querySelectorAll("[data-filter]")];
+
+function selectFilter(mode) {
+  for (const button of filterButtons) button.setAttribute("aria-pressed", String(button.dataset.filter === mode));
+}
+
+function displayResult(blob) {
+  if (resultUrl) URL.revokeObjectURL(resultUrl);
+  scannedBlob = blob;
+  resultUrl = URL.createObjectURL(blob);
+  el("output").src = resultUrl;
+  el("download").href = resultUrl;
+}
+
+function resetFilters() {
+  filterVersion++;
+  originalBlob = null;
+  filterCache = {};
+  selectFilter("color");
+  for (const button of filterButtons) button.disabled = false;
+  el("filterStatus").textContent = "";
+}
+
+for (const button of filterButtons) {
+  button.onclick = async () => {
+    const mode = button.dataset.filter;
+    if (!originalBlob) return;
+    const version = ++filterVersion;
+    for (const item of filterButtons) item.disabled = true;
+    el("filterStatus").textContent = "Filtre hazırlanıyor…";
+    try {
+      let blob = mode === "color" ? originalBlob : filterCache[mode];
+      if (!blob) {
+        const response = await fetch("/filter", {
+          method: "POST",
+          headers: {"X-Scanner-Request": "1", "X-Document-Filter": mode, "Content-Type": "application/octet-stream"},
+          body: originalBlob
+        });
+        if (!response.ok) throw new Error("Filtre uygulanamadı.");
+        blob = await response.blob();
+      }
+      if (version !== filterVersion) return;
+      filterCache[mode] = blob;
+      displayResult(blob);
+      selectFilter(mode);
+      el("filterStatus").textContent = "";
+      el("pdfStatus").textContent = "";
+    } catch (error) {
+      if (version === filterVersion) el("filterStatus").textContent = error.message;
+    } finally {
+      if (version === filterVersion) for (const item of filterButtons) item.disabled = false;
+    }
+  };
+}
 
 el("camera").onclick = () => el("cameraFile").click();
 el("gallery").onclick = () => el("galleryFile").click();
@@ -11,6 +66,7 @@ function setPhoto(file) {
   }
   selected = file;
   scannedBlob = null;
+  resetFilters();
   if (photoUrl) URL.revokeObjectURL(photoUrl);
   photoUrl = URL.createObjectURL(file);
   el("photo").src = photoUrl;
@@ -33,6 +89,7 @@ el("scan").onclick = async () => {
   for (const id of ["scan", "camera", "gallery"]) el(id).disabled = true;
   el("result").hidden = true;
   scannedBlob = null;
+  resetFilters();
   el("status").textContent = "Belge köşeleri bulunuyor ve görüntü düzeltiliyor…";
   try {
     const response = await fetch("/scan", {
@@ -43,11 +100,8 @@ el("scan").onclick = async () => {
       const error = await response.json();
       throw new Error(error.error || "Tarama başarısız.");
     }
-    if (resultUrl) URL.revokeObjectURL(resultUrl);
-    scannedBlob = await response.blob();
-    resultUrl = URL.createObjectURL(scannedBlob);
-    el("output").src = resultUrl;
-    el("download").href = resultUrl;
+    originalBlob = await response.blob();
+    displayResult(originalBlob);
     el("result").hidden = false;
     el("pdfStatus").textContent = "";
     const rotation = Number(response.headers.get("X-Document-Rotation") || 0);
