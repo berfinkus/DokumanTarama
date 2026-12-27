@@ -1,28 +1,29 @@
 const el = id => document.getElementById(id);
 let selected = null, photoUrl = null, resultUrl = null, scannedBlob = null;
 
-el("camera").onclick = () => el("cameraFile").click();
 el("gallery").onclick = () => el("galleryFile").click();
+function setPhoto(file) {
+  if (!file) return;
+  if (file.size > 24 * 1024 * 1024) {
+    el("status").textContent = "Fotoğraf en fazla 24 MB olabilir.";
+    return;
+  }
+  selected = file;
+  scannedBlob = null;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = URL.createObjectURL(file);
+  el("photo").src = photoUrl;
+  el("photo").hidden = false;
+  el("placeholder").hidden = true;
+  document.querySelector(".frame").hidden = true;
+  el("result").hidden = true;
+  el("scan").disabled = false;
+  el("status").textContent = "Fotoğraf hazır. Taramayı başlatabilirsin.";
+}
 for (const id of ["cameraFile", "galleryFile"]) {
   el(id).onchange = event => {
     const file = event.target.files[0];
-    if (!file) return;
-    if (file.size > 24 * 1024 * 1024) {
-      el("status").textContent = "Fotoğraf en fazla 24 MB olabilir.";
-      event.target.value = "";
-      return;
-    }
-    selected = file;
-    scannedBlob = null;
-    if (photoUrl) URL.revokeObjectURL(photoUrl);
-    photoUrl = URL.createObjectURL(file);
-    el("photo").src = photoUrl;
-    el("photo").hidden = false;
-    el("placeholder").hidden = true;
-    document.querySelector(".frame").hidden = true;
-    el("result").hidden = true;
-    el("scan").disabled = false;
-    el("status").textContent = "Fotoğraf hazır. Taramayı başlatabilirsin.";
+    setPhoto(file);
     event.target.value = "";
   };
 }

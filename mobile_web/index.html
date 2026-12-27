@@ -7,6 +7,7 @@
   <title>Belge Tarayıcı</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/live.js" defer></script>
 </head>
 <body>
   <main>
@@ -26,7 +27,7 @@
         <img id="photo" alt="Seçilen belge" hidden>
       </div>
       <div class="actions">
-        <button id="camera" class="primary" type="button">Kamera ile çek</button>
+        <button id="camera" class="primary" type="button">Canlı kamera</button>
         <button id="gallery" class="secondary" type="button">Galeriden seç</button>
       </div>
       <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
@@ -44,5 +45,14 @@
     </section>
     <footer>Görüntü USB bağlantısı üzerinden Mac üzerinde işlenir.</footer>
   </main>
+  <section id="live" class="live" role="dialog" aria-modal="true" aria-label="Canlı belge tarama" hidden>
+    <div class="live-head"><h2>Canlı tarama</h2><button id="closeLive" type="button">Kapat</button></div>
+    <div class="live-stage" id="liveStage">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+    </div>
+    <p id="liveStatus" role="status" aria-live="polite">Kamera açılıyor…</p>
+    <button id="fallbackCamera" class="secondary" type="button" hidden>Telefon kamerasıyla çek</button>
+  </section>
 </body>
 </html>

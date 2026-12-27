@@ -89,6 +89,12 @@ düğmesiyle tek sayfalık PDF olarak indirebilirsiniz.
 Mac'teki sunucu ve USB bağlantısı açık kalmalıdır. İnce ayarlı model yoksa
 `--model best_model_full.pth` kullanabilirsiniz.
 
+**Canlı kamera** düğmesi kamera izni ister. Belge çerçeveye sığdığında,
+netlik yeterli olduğunda ve telefon sabit tutulduğunda görüntü otomatik
+çekilir. Sarı çerçeve netliğin beklenmesini, yeşil çerçeve uygun görüntüyü
+gösterir. Tarama sonrası hafif kontrast ve keskinlik iyileştirmesi uygulanır.
+Çok bulanık bir fotoğraftaki kayıp ayrıntılar geri getirilemez.
+
 Sunucu, Tesseract kuruluysa taranan belgenin yazı yönünü yerel olarak
 karşılaştırıp uygun açıda otomatik döndürür. Mac'te Türkçe ve İngilizce
 desteği için Tesseract'ın `tur` ve `eng` dil dosyaları kullanılabilir.

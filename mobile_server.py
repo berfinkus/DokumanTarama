@@ -8,8 +8,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from PIL import Image, ImageOps, UnidentifiedImageError
-from scanner import DocumentScanner, ROOT
+from scanner import DocumentScanner, ROOT, ordered_corners
 from orientation import orient_document
+from image_quality import sharpness, enhance_document, SHARPNESS_THRESHOLD
 
 WEB = ROOT / "mobile_web"
 MAX_UPLOAD = 24 * 1024 * 1024
@@ -41,6 +42,7 @@ def make_handler(scanner):
             path = urlsplit(self.path).path
             files = {"/": ("index.html", "text/html; charset=utf-8"),
                      "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+                     "/live.js": ("live.js", "text/javascript; charset=utf-8"),
                      "/style.css": ("style.css", "text/css; charset=utf-8")}
             if path not in files:
                 self.error(404, "Sayfa bulunamadı.")
@@ -50,7 +52,7 @@ def make_handler(scanner):
 
         def do_POST(self):
             path = urlsplit(self.path).path
-            if path not in ("/scan", "/pdf"):
+            if path not in ("/scan", "/pdf", "/detect"):
                 self.error(404, "Adres bulunamadı.")
                 return
             # Cross-origin forms cannot send this header without a CORS preflight.
@@ -61,7 +63,7 @@ def make_handler(scanner):
                 size = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 size = 0
-            limit = MAX_PDF_IMAGE if path == "/pdf" else MAX_UPLOAD
+            limit = MAX_PDF_IMAGE if path == "/pdf" else (3 * 1024 * 1024 if path == "/detect" else MAX_UPLOAD)
             if not 0 < size <= limit:
                 self.error(413, "Görüntü boyutu sınırı aşıldı.")
                 return
@@ -76,10 +78,30 @@ def make_handler(scanner):
                     self.send_bytes(200, "application/pdf", output.getvalue(),
                                     {"Content-Disposition": 'attachment; filename="taranan-belge.pdf"'})
                     return
+                if path == "/detect":
+                    image.thumbnail((800, 800))
+                    with scan_lock:
+                        probability, points = scanner.locate(image)
+                    w, h = image.size
+                    try:
+                        ordered_corners(points, w, h)
+                        area = abs(sum(points[i][0]*points[(i+1)%4][1] -
+                                       points[(i+1)%4][0]*points[i][1] for i in range(4))) / (2*w*h)
+                        valid = probability >= 0.75 and 0.10 <= area <= 0.94
+                        valid = valid and all(0.01 < x/w < 0.99 and 0.01 < y/h < 0.99 for x,y in points)
+                    except ValueError:
+                        valid = False
+                    focus = sharpness(image, points) if valid else 0
+                    payload = {"found": valid, "probability": probability,
+                               "points": [[x/w, y/h] for x,y in points] if valid else [],
+                               "sharpness": focus, "sharp": focus >= SHARPNESS_THRESHOLD}
+                    self.send_bytes(200, "application/json; charset=utf-8", json.dumps(payload).encode())
+                    return
                 image.thumbnail((3000, 3000))
                 with scan_lock:
                     result, probability, _ = scanner.scan(image)
                     if result is not None:
+                        result = enhance_document(result)
                         result, rotation = orient_document(result)
                 if result is None:
                     self.error(422, "Belge bulunamadı. Belgenin tamamını daha aydınlık bir yerde çekip tekrar dene.")
