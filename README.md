@@ -50,3 +50,14 @@ Köşe modeli `best_model_full.pth` ile başlatılır. İnce ayar yalnızca doğ
 Belge var/yok modeli, köşe modelinin sabit özellik çıkarıcısı üzerinde doğrusal bir sınıflandırıcı eğitir. Sabit tohumla seçilen 2.000 pozitif ve 2.000 negatif görüntü kullanılır. Doğrulama 40 pozitif ve 200 negatif içerir. Eğitim geçmişi `presence_evaluation.json` içindedir. Bu doğrulama kümesi model seçimi için kullanıldığından bağımsız test sonucu sayılmaz.
 
 Eski deneyler için `train_model.py`, `train_full.py` ve ilgili geçmiş dosyaları korunmuştur.
+
+## PyCharm ile eğitim
+
+Bu klasörü PyCharm'da açın. Python Interpreter olarak proje içindeki
+`.venv/bin/python` yolunu seçin. Üstteki çalıştırma menüsünden
+**Köşe Eğitimi** yapılandırmasını çalıştırın. Varsayılan 5 epoch kullanır.
+Parametreleri Run → Edit Configurations üzerinden değiştirebilirsiniz.
+Apple MPS kullanılabiliyorsa eğitim GPU üzerinde çalışır. CPU eğitimi uzun sürebilir.
+Eğitim bitince **Köşe Değerlendirme** yapılandırmasıyla başlangıç modelini ölçebilirsiniz.
+İnce ayarlı model oluştuysa değerlendirme parametrelerine
+`--model best_model_refined.pth` ekleyin.

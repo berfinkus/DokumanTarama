@@ -11,3 +11,7 @@ data/
 *.png
 *.jpg
 *.jpeg
+
+# PyCharm eğitim çalıştırmalarının çıktıları
+training_history_refined.json
+best_model_refined.pth
